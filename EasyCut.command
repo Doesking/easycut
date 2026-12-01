@@ -129,9 +129,11 @@ if command -v lsof &> /dev/null; then
     fi
 fi
 
-# 更新 web_server.py 中的端口
-print_info "配置服务端口..."
-sed -i '' "s/port=[0-9]*/port=$PORT/g" "$SCRIPT_DIR/web_server.py"
+# 更新服务端口
+# 注意：以前这里用 `sed -i '' "s/port=[0-9]*/port=$PORT/g" web_server.py` 就地改写源码，
+# 会把默认端口 9090 硬编码改到源文件里，直接污染 git 工作区、破坏版本库。
+# 现在改为通过命令行参数 --port 传入，web_server.py 内部用 argparse 接住，源码零污染。
+print_info "配置服务端口: $PORT"
 
 # 启动服务器
 print_info "正在启动 EasyCut 服务..."
@@ -147,7 +149,7 @@ echo ""
 (sleep 3 && open "http://127.0.0.1:$PORT") &
 
 # 启动 FastAPI 服务器
-$PYTHON_CMD web_server.py
+$PYTHON_CMD web_server.py --port "$PORT"
 
 # 如果服务器退出，显示提示
 echo ""
