@@ -42,7 +42,20 @@
 - FFmpeg
 - 约2GB磁盘空间（用于LUT文件和临时文件）
 
-### 安装步骤
+### 一条命令启动（推荐）
+
+**唯一入口脚本**：`web_server.py`。
+启动它有两种等价方式，选一个即可：
+
+| 平台 | 命令 |
+|---|---|
+| macOS / Linux | 双击 `EasyCut.command`，或终端执行 `bash EasyCut.command` |
+| Windows | 双击 `EasyCut.bat`，或命令行 `EasyCut.bat` |
+| 通用 | `python web_server.py` |
+
+脚本会自动检查依赖、探测空闲端口（默认 9090，被占用自动 +1）、打开浏览器。
+
+### 从零安装
 
 ```bash
 # 1. 克隆仓库
@@ -54,10 +67,10 @@ python -m venv venv
 source venv/bin/activate  # macOS/Linux
 # 或 venv\Scripts\activate  # Windows
 
-# 3. 安装依赖
+# 3. 安装依赖（已包含 fastapi / uvicorn 等 Web 服务所需）
 pip install -r requirements.txt
 
-# 4. 生成LUT文件（可选）
+# 4. 生成LUT文件（可选，首次使用 LUT 前建议跑一次）
 python scripts/generate_luts.py
 
 # 5. 启动服务
@@ -66,6 +79,11 @@ python web_server.py
 
 ### 访问界面
 打开浏览器访问：**http://127.0.0.1:9090/**
+
+> **其他 .md 文件说明**：`QUICKSTART.md`、`LUT_USAGE.md`、`UPLOAD_GUIDE.md`、
+> `PROJECT_COMPLETE.md`、`FINAL_SUMMARY.md`、`LUT_INTEGRATION_SUMMARY.md`
+> 都是历史阶段记录，**新用户使用只读本 README 即可**，不要从那些文件
+> 找入口命令，避免被历史版本误导。
 
 ## 📁 项目结构
 
