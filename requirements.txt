@@ -13,3 +13,11 @@ PyYAML>=6.0
 fastapi>=0.100.0
 uvicorn[standard]>=0.23.0
 pymediainfo>=6.1.0
+
+# ──── 可选依赖（按需安装，不安装时对应功能会优雅降级）────
+# core/subtitle.py: faster-whisper 语音字幕（体积大，仅生成字幕时才需要）
+#   pip install faster-whisper
+# core/bg_remover.py: rembg 抠图
+#   pip install rembg
+# core/face_enhancer.py: mediapipe 人脸关键点
+#   pip install mediapipe
