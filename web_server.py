@@ -2925,10 +2925,35 @@ async def lut_preview(lut_name: str):
         # 这里我们创建一个带有LUT信息的预览图
         
         # 添加文字信息
-        try:
-            font = ImageFont.truetype("/System/Library/Fonts/Arial.ttf", 16)
-        except:
-            font = ImageFont.load_default()
+        # 说明: 之前直接写死 "/System/Library/Fonts/Arial.ttf" 是 macOS 专属路径，
+        # 在 Linux/Windows 上 100% 命中 except 分支，永远拿不到清晰文字。
+        # 现在按平台探测常见位置，命中即用；否则回落到 PIL 内置 default。
+        _FONT_CANDIDATES = [
+            # macOS (10.15+) 常规字体放在 Supplemental 子目录
+            "/System/Library/Fonts/Supplemental/Arial.ttf",
+            "/System/Library/Fonts/Helvetica.ttc",
+            "/System/Library/Fonts/PingFang.ttc",
+            # Linux 常见
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/dejavu/DejaVuSans.ttf",
+            # Windows
+            "C:/Windows/Fonts/arial.ttf",
+            "C:/Windows/Fonts/msyh.ttc",  # 微软雅黑，中文字符不缺字
+        ]
+        font = None
+        for _fp in _FONT_CANDIDATES:
+            try:
+                font = ImageFont.truetype(_fp, 16)
+                break
+            except (OSError, IOError):
+                continue
+        if font is None:
+            # 用异常类型而不是裸 except:，避免吞掉 ImageFont 内部逻辑错误
+            try:
+                font = ImageFont.load_default()
+            except Exception:
+                # PIL 9+ 保证 load_default 不会失败；这里只是防御性回落
+                font = None
         
         # 绘制LUT名称
         draw.text((10, 10), f"LUT: {lut_name}", fill="white", font=font)
