@@ -1,0 +1,57 @@
+/* ============================================================
+   EasyCut Design Tokens（方案 §3.1，三项目共用）
+   亮色默认；暗色用 [data-theme="dark"] 覆盖。
+   用法：UI 样式只引用这里的变量，不写死颜色。
+   ============================================================ */
+
+:root {
+  /* 背景 */
+  --bg: #FFFFFF;
+  --bg-alt: #F7F8FA;
+  /* 文字 */
+  --text: #111827;
+  --text-muted: #6B7280;
+  /* 语义色 */
+  --primary: #2563EB;
+  --success: #16A34A;
+  --warning: #D97706;
+  --danger: #DC2626;
+  --border: #E5E7EB;
+  /* 圆角 */
+  --radius-card: 8px;
+  --radius-button: 6px;
+  --radius-pill: 999px;
+  /* 间距 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  /* 字体 */
+  --font-sans: -apple-system, "PingFang SC", "Microsoft YaHei", Inter, sans-serif;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+}
+
+[data-theme="dark"] {
+  --bg: #0F1115;
+  --bg-alt: #16181D;
+  --text: #F3F4F6;
+  --text-muted: #9CA3AF;
+  --primary: #3B82F6;
+  --success: #22C55E;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --border: #262A33;
+}
+
+/* 基础应用（可选，页面可自行决定是否引入） */
+.app-tokens-body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
