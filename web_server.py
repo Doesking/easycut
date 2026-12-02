@@ -2673,7 +2673,7 @@ async def download_file(path: str):
 
 
 @app.get("/api/health")
-async def health(): return {"status": "ok", "version": "2.8.0", "name": "EasyCut 易剪辑"}
+async def health(): return {"status": "ok", "version": app.version, "name": "EasyCut 易剪辑"}
 
 
 @app.get("/api/color-presets")
