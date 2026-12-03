@@ -131,7 +131,7 @@ class VideoRenderer:
                 f"[1:a]aloop=loop=-1:size=2e+09,"
                 f"atrim=duration={total_dur},"
                 f"afade=t=in:st=0:d=2,"
-                f"afade=t=out:st={total_dur-3}:d=3,"
+                f"afade=t=out:st={max(0.0, total_dur-3)}:d=3,"
                 f"volume=0.7[aout]",
                 "-map", "0:v", "-map", "[aout]",
                 "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
@@ -143,7 +143,7 @@ class VideoRenderer:
             f"[1:a]aloop=loop=-1:size=2e+09,"
             f"atrim=duration={total_dur},"
             f"afade=t=in:st=0:d=2,"
-            f"afade=t=out:st={total_dur - 3}:d=3,"
+            f"afade=t=out:st={max(0.0, total_dur - 3)}:d=3,"
             f"volume=0.7[bgm];"
             f"[0:a]volume=0.15[original];"
             f"[original][bgm]amix=inputs=2:duration=first:dropout_transition=2[aout]"

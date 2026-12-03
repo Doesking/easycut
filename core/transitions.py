@@ -82,11 +82,11 @@ def apply_transition_clip(
         clip_dur = 3.0
 
     if transition == "fade":
-        vf = f"fade=t=in:d={duration},fade=t=out:st={clip_dur-duration}:d={duration}"
+        vf = f"fade=t=in:d={duration},fade=t=out:st={max(0.0, clip_dur-duration)}:d={duration}"
         cmd = [
             "ffmpeg", "-y", "-i", input_path,
             "-vf", vf,
-            "-af", f"afade=t=in:d={duration},afade=t=out:st={clip_dur-duration}:d={duration}",
+            "-af", f"afade=t=in:d={duration},afade=t=out:st={max(0.0, clip_dur-duration)}:d={duration}",
             "-c:v", "libx264", "-preset", "fast", "-crf", "23",
             "-c:a", "aac", "-b:a", "128k",
             output_path,
