@@ -116,6 +116,43 @@ HTML_PAGE = r"""<!DOCTYPE html>
   --sidebar-collapsed: 72px;
 }
 
+/* ═══════ LIGHT THEME（body[data-theme="light"] 覆盖 :root 暗色值） ═══════ */
+body[data-theme="light"] {
+  /* 主色：浅色下用更深的靛蓝，保证文字/按钮对比度 */
+  --primary: #4f46e5;
+  --primary-light: #6366f1;
+  --primary-dark: #4338ca;
+  --primary-glow: rgba(99, 102, 241, 0.18);
+
+  /* 背景：浅灰白 */
+  --bg-base: #f4f5f9;
+  --bg-elevated: #ffffff;
+  --bg-card: #ffffff;
+  --bg-hover: #eef0f6;
+  --bg-input: #ffffff;
+
+  /* 文字：深色 */
+  --text: #1a1c28;
+  --text2: #4b4d63;
+  --text3: #7a7c94;
+  --text4: #a8aabe;
+
+  /* 边框 */
+  --border: #dfe1ea;
+  --border-active: #4f46e5;
+
+  /* 状态色（浅色下加深，白字对比度更高） */
+  --success: #059669;
+  --error: #dc2626;
+  --warning: #d97706;
+  --info: #2563eb;
+
+  /* 阴影更淡（浅色背景上更自然） */
+  --shadow-sm: 0 2px 8px rgba(20, 22, 40, 0.08);
+  --shadow-md: 0 4px 16px rgba(20, 22, 40, 0.12);
+  --shadow-lg: 0 8px 32px rgba(20, 22, 40, 0.16);
+}
+
 /* ═══════ RESET & BASE ═══════ */
 * {
   margin: 0;
