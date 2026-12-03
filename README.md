@@ -6,6 +6,8 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green.svg)](https://fastapi.tiangolo.com/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+> 🇬🇧 English: [README_EN.md](./README_EN.md) · 🎨 Design system: [DESIGN.md](./DESIGN.md)
+
 ## ✨ 核心功能
 
 ### 🎬 智能视频剪辑
