@@ -60,7 +60,7 @@ def mix_background_music(
     if fade_in > 0:
         afade.append(f"afade=t=in:d={fade_in}")
     if fade_out > 0:
-        afade.append(f"afade=t=out:st={video_dur - fade_out}:d={fade_out}")
+        afade.append(f"afade=t=out:st={max(0.0, video_dur - fade_out)}:d={fade_out}")
     afade_chain = ",".join(afade) if afade else "anull"
 
     # 音乐流滤镜

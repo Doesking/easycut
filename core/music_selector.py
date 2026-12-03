@@ -254,7 +254,7 @@ class MusicSelector:
                 "aecho=0.8:0.5:40:0.3,"
                 "lowpass=f=800,"
                 f"afade=t=in:st=0:d=2,"
-                f"afade=t=out:st={duration-3}:d=3,"
+                f"afade=t=out:st={max(0.0, duration-3)}:d=3,"
                 "volume=0.15"
             ),
             "-c:a", "libmp3lame", "-b:a", "128k",
