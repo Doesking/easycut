@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Syntax check all Python sources
+        run: |
+          python - <<'PY'
+          import py_compile, pathlib, sys
+          files = sorted(p for p in pathlib.Path('.').glob('*.py'))
+          assert files, 'no top-level .py found'
+          bad = []
+          for f in files:
+              try:
+                  py_compile.compile(str(f), doraise=True)
+                  print(f'  ok  {f.name}')
+              except py_compile.PyCompileError as e:
+                  bad.append((f.name, str(e).splitlines()[0]))
+          if bad:
+              print('\nSYNTAX FAILURES:')
+              for name, err in bad:
+                  print(f'  {name}: {err}')
+              sys.exit(1)
+          print(f'\nAll {len(files)} top-level module(s) compile cleanly.')
+          PY
+
+      - name: Guard against bare `except:` (静默吞异常)
+        run: |
+          hit=$(grep -n -E '^[[:space:]]*except[[:space:]]*:' --include='*.py' . || true)
+          if [ -n "$hit" ]; then
+            echo "::error::裸 except: 会把异常静默吞掉，违反项目约定"; echo "$hit"; exit 1
+          fi
+          echo "no bare 'except:' found"
