@@ -1922,8 +1922,10 @@ function selectTemplate(template) {
 function toggleTheme() {
   const body = document.body;
   const current = body.getAttribute('data-theme');
-  body.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
-  showToast(`已切换到${current === 'dark' ? '浅色' : '深色'}主题`, 'success');
+  const next = current === 'dark' ? 'light' : 'dark';
+  body.setAttribute('data-theme', next);
+  try { localStorage.setItem('easycut_theme', next); } catch (e) {}
+  showToast(`已切换到${next === 'dark' ? '深色' : '浅色'}主题`, 'success');
 }
 
 // ═══════ FILE UPLOAD HANDLING ═══════
@@ -2521,6 +2523,72 @@ document.addEventListener('DOMContentLoaded', function() {
   
   // Show keyboard shortcuts hint on first load
   setTimeout(showShortcutHint, 2000);
+
+  // ═══════ DRAFT AUTOSAVE（数据丢失防护）═══════
+  // 用户改参数/标题/风格后刷新页面即丢失全部输入——草稿防丢。
+  // 保存：表单字段值 + 激活面板 + 主题；恢复：弹横幅让用户决定，绝不静默覆盖。
+  const DRAFT_KEY = 'easycut_draft_v1';
+  const draftFields = ['templateSelect','titleInput','styleInput','resolutionSelect','fpsSelect','formatSelect','letterboxSelect','colorPresetSelect','photoStyleRequest'];
+
+  function saveDraft() {
+    const data = {};
+    draftFields.forEach(id => { const el = $(id); if (el) data[id] = el.value; });
+    const active = document.querySelector('.panel.active');
+    data._activePanel = active ? active.id : 'panel-video';
+    data._savedAt = Date.now();
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(data)); } catch (e) { /* 隐私模式下静默 */ }
+  }
+
+  function hasMeaningfulDraft(d) {
+    return d && draftFields.some(id => d[id] && String(d[id]).trim() !== '');
+  }
+
+  let draftTimer = null;
+  draftFields.forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    ['input','change'].forEach(evt => el.addEventListener(evt, () => {
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(saveDraft, 400);
+    }));
+  });
+
+  // 恢复主题（刷新后记住深浅色）
+  const savedTheme = localStorage.getItem('easycut_theme');
+  if (savedTheme === 'light' || savedTheme === 'dark') {
+    document.body.setAttribute('data-theme', savedTheme);
+  }
+
+  // 草稿恢复横幅
+  const draft = (() => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (e) { return null; } })();
+  if (hasMeaningfulDraft(draft)) {
+    const bar = document.createElement('div');
+    bar.id = 'draftRestoreBar';
+    bar.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;' +
+      'display:flex;align-items:center;gap:10px;background:var(--bg-input,#fff);' +
+      'border:1px solid var(--border,#d2d2d7);border-radius:var(--radius-md,8px);' +
+      'padding:10px 14px;font-size:13px;box-shadow:0 4px 20px rgba(0,0,0,.25);';
+    bar.innerHTML = '<span>检测到上次未完成的草稿</span>'
+      + '<button class="btn btn-primary btn-sm" id="draftRestoreBtn">恢复</button>'
+      + '<button class="btn btn-secondary btn-sm" id="draftDiscardBtn">丢弃</button>';
+    document.body.appendChild(bar);
+
+    $('draftRestoreBtn').addEventListener('click', () => {
+      draftFields.forEach(id => { const el = $(id); if (el && draft[id] !== undefined) el.value = draft[id]; });
+      if (draft._activePanel) {
+        const m = draft._activePanel.match(/panel-(\w+)/);
+        if (m) switchPanel(m[1]);
+      }
+      bar.remove();
+      saveDraft();
+      showToast('已恢复上次草稿', 'success');
+    });
+    $('draftDiscardBtn').addEventListener('click', () => {
+      try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+      bar.remove();
+      showToast('已丢弃草稿', 'info');
+    });
+  }
 });
 
 // ═══════ PLACEHOLDER FUNCTIONS ═══════
