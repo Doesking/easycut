@@ -1305,43 +1305,44 @@ input[type="range"]::-webkit-slider-thumb:hover {
     <div class="sidebar-logo">
       <div class="icon">E</div>
       <span class="name">EasyCut</span>
+      <button id="langToggle" onclick="toggleLang()" style="margin-left:auto; background:var(--bg-input); color:var(--text); border:1px solid var(--border); border-radius:var(--radius-sm); padding:4px 10px; font-size:12px; font-weight:600; cursor:pointer;">EN</button>
     </div>
   </div>
-  <div class="sidebar-ver">v3.0 · 易剪辑</div>
+  <div class="sidebar-ver" data-i18n="app.ver">v3.0 · 易剪辑</div>
   <nav>
     <div class="nav-section">
-      <div class="nav-label">工作模式</div>
+      <div class="nav-label" data-i18n="nav.mode">工作模式</div>
       <div class="nav-item active" data-panel="video" onclick="switchPanel('video')">
         <span class="nav-emoji">🎬</span>
-        <span>视频剪辑</span>
+        <span data-i18n="nav.video">视频剪辑</span>
       </div>
       <div class="nav-item" data-panel="photo" onclick="switchPanel('photo')">
         <span class="nav-emoji">📷</span>
-        <span>照片修图</span>
+        <span data-i18n="nav.photo">照片修图</span>
       </div>
       <div class="nav-item" data-panel="script" onclick="switchPanel('script')">
         <span class="nav-emoji">📝</span>
-        <span>脚本策划</span>
+        <span data-i18n="nav.script">脚本策划</span>
       </div>
     </div>
     <div class="nav-section">
-      <div class="nav-label">视频模板</div>
+      <div class="nav-label" data-i18n="nav.templates">视频模板</div>
       <div class="nav-item" data-tpl="party_building" onclick="selectTemplate('party_building')">
-        🏛 党建
-        <span class="badge">默认</span>
+        🏛 <span data-i18n="tpl.party_building">党建</span>
+        <span class="badge" data-i18n="badge.default">默认</span>
       </div>
       <div class="nav-item" data-tpl="conference" onclick="selectTemplate('conference')">
-        🎤 会议
+        🎤 <span data-i18n="tpl.conference">会议</span>
       </div>
       <div class="nav-item" data-tpl="visit" onclick="selectTemplate('visit')">
-        🏭 参观
+        🏭 <span data-i18n="tpl.visit">参观</span>
       </div>
       <div class="nav-item" data-tpl="study" onclick="selectTemplate('study')">
-        📚 学习
+        📚 <span data-i18n="tpl.study">学习</span>
       </div>
       <div class="nav-item" data-tpl="landscape" onclick="selectTemplate('landscape')">
-        🏔 风光
-        <span class="badge">新</span>
+        🏔 <span data-i18n="tpl.landscape">风光</span>
+        <span class="badge" data-i18n="badge.new">新</span>
       </div>
       <div class="nav-item" data-tpl="propaganda" onclick="selectTemplate('propaganda')">
         📢 宣传
@@ -1361,46 +1362,46 @@ input[type="range"]::-webkit-slider-thumb:hover {
 <div class="panel active" id="panel-video">
   <div class="page-header">
     <div>
-      <h2>🎬 视频智能剪辑</h2>
-      <div class="subtitle">拖拽视频 → AI自动剪辑 → 多格式导出</div>
+      <h2 data-i18n="panel.video.title">🎬 视频智能剪辑</h2>
+      <div class="subtitle" data-i18n="panel.video.sub">拖拽视频 → AI自动剪辑 → 多格式导出</div>
     </div>
     <div class="btn-row" style="margin: 0;">
-      <button class="btn btn-secondary btn-sm" onclick="switchPanel('photo')">📷 照片修图</button>
+      <button class="btn btn-secondary btn-sm" onclick="switchPanel('photo')" data-i18n="nav.photo">📷 照片修图</button>
     </div>
   </div>
   
   <!-- 统计卡片 -->
   <div class="stats-grid">
     <div class="visual-card">
-      <div class="visual-title">今日处理</div>
+      <div class="visual-title" data-i18n="stat.today">今日处理</div>
       <div class="visual-value" id="todayCount">0</div>
       <div class="visual-change">
         <span>↑</span>
-        <span>+12% 较昨日</span>
+        <span>+12% <span data-i18n="stat.vs">较昨日</span></span>
       </div>
     </div>
     <div class="visual-card">
-      <div class="visual-title">平均处理时间</div>
+      <div class="visual-title" data-i18n="stat.avg">平均处理时间</div>
       <div class="visual-value" id="avgTime">0s</div>
       <div class="visual-change">
         <span>↓</span>
-        <span>-8% 较昨日</span>
+        <span>-8% <span data-i18n="stat.vs">较昨日</span></span>
       </div>
     </div>
     <div class="visual-card">
-      <div class="visual-title">成功率</div>
+      <div class="visual-title" data-i18n="stat.success">成功率</div>
       <div class="visual-value" id="successRate">0%</div>
       <div class="visual-change">
         <span>↑</span>
-        <span>+2% 较昨日</span>
+        <span>+2% <span data-i18n="stat.vs">较昨日</span></span>
       </div>
     </div>
     <div class="visual-card">
-      <div class="visual-title">LUT预设</div>
+      <div class="visual-title" data-i18n="stat.lut">LUT预设</div>
       <div class="visual-value" id="lutCount">0</div>
       <div class="visual-change">
         <span>→</span>
-        <span>可用预设</span>
+        <span data-i18n="stat.presets">可用预设</span>
       </div>
     </div>
   </div>
@@ -1411,12 +1412,12 @@ input[type="range"]::-webkit-slider-thumb:hover {
       <div class="card">
         <div class="card-header">
           <span class="dot"></span>
-          <h3>上传视频素材</h3>
+          <h3 data-i18n="sec.uploadVideo">上传视频素材</h3>
         </div>
         <div class="dropzone" id="videoDropzone">
           <div class="dz-icon">📤</div>
           <div class="dz-hint">
-            <strong>拖拽视频到此处</strong> 或点击选择
+            <strong data-i18n="drop.video">拖拽视频到此处</strong> <span data-i18n="drop.or">或点击选择</span>
           </div>
           <input type="file" id="videoInput" accept="video/*" multiple>
         </div>
@@ -1444,12 +1445,12 @@ input[type="range"]::-webkit-slider-thumb:hover {
       <div class="card">
         <div class="card-header">
           <span class="dot"></span>
-          <h3>剪辑设置</h3>
+          <h3 data-i18n="sec.settings">剪辑设置</h3>
         </div>
         
         <!-- 模板选择 -->
         <div style="margin-bottom: var(--space-lg);">
-          <div style="font-size: 12px; color: var(--text3); margin-bottom: var(--space-sm);">视频模板</div>
+          <div style="font-size: 12px; color: var(--text3); margin-bottom: var(--space-sm);" data-i18n="lbl.template">视频模板</div>
           <select id="templateSelect" onchange="selectTemplate(this.value)">
             <option value="party_building">🏛 党建</option>
             <option value="conference">🎤 会议</option>
@@ -1462,20 +1463,20 @@ input[type="range"]::-webkit-slider-thumb:hover {
         
         <!-- 标题输入 -->
         <div style="margin-bottom: var(--space-lg);">
-          <div style="font-size: 12px; color: var(--text3); margin-bottom: var(--space-sm);">视频标题</div>
-          <input type="text" id="titleInput" placeholder="输入视频标题（可选）">
+          <div style="font-size: 12px; color: var(--text3); margin-bottom: var(--space-sm);" data-i18n="lbl.title">视频标题</div>
+          <input type="text" id="titleInput" placeholder="输入视频标题（可选）" data-i18n-ph="ph.title">
         </div>
         
         <!-- 风格描述 -->
         <div style="margin-bottom: var(--space-lg);">
-          <div style="font-size: 12px; color: var(--text3); margin-bottom: var(--space-sm);">剪辑风格</div>
-          <textarea id="styleInput" rows="2" placeholder="描述想要的剪辑风格：大气磅礴、冷色调、快节奏..."></textarea>
+          <div style="font-size: 12px; color: var(--text3); margin-bottom: var(--space-sm);" data-i18n="lbl.style">剪辑风格</div>
+          <textarea id="styleInput" rows="2" placeholder="描述想要的剪辑风格：大气磅礴、冷色调、快节奏..." data-i18n-ph="ph.style"></textarea>
         </div>
         
         <!-- 分辨率和帧率 -->
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); margin-bottom: var(--space-lg);">
           <div>
-            <div style="font-size: 12px; color: var(--text3); margin-bottom: var(--space-sm);">分辨率</div>
+            <div style="font-size: 12px; color: var(--text3); margin-bottom: var(--space-sm);" data-i18n="lbl.resolution">分辨率</div>
             <select id="resolutionSelect">
               <option value="1920x1080">1080p</option>
               <option value="3840x2160">4K</option>
@@ -1483,7 +1484,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
             </select>
           </div>
           <div>
-            <div style="font-size: 12px; color: var(--text3); margin-bottom: var(--space-sm);">帧率</div>
+            <div style="font-size: 12px; color: var(--text3); margin-bottom: var(--space-sm);" data-i18n="lbl.fps">帧率</div>
             <select id="fpsSelect">
               <option value="30">30 fps</option>
               <option value="25">25 fps</option>
@@ -1495,7 +1496,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
         <!-- 导出格式 -->
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); margin-bottom: var(--space-lg);">
           <div>
-            <div style="font-size: 12px; color: var(--text3); margin-bottom: var(--space-sm);">导出格式</div>
+            <div style="font-size: 12px; color: var(--text3); margin-bottom: var(--space-sm);" data-i18n="lbl.format">导出格式</div>
             <select id="formatSelect">
               <option value="mp4">MP4</option>
               <option value="mov">MOV</option>
@@ -1505,7 +1506,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
             </select>
           </div>
           <div>
-            <div style="font-size: 12px; color: var(--text3); margin-bottom: var(--space-sm);">宽银幕</div>
+            <div style="font-size: 12px; color: var(--text3); margin-bottom: var(--space-sm);" data-i18n="lbl.letterbox">宽银幕</div>
             <select id="letterboxSelect">
               <option value="off">标准 16:9</option>
               <option value="2.35:1">电影 2.35:1</option>
@@ -1590,7 +1591,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
 <div class="panel" id="panel-photo">
   <div class="page-header">
     <div>
-      <h2>📷 照片智能修图</h2>
+      <h2 data-i18n="panel.photo.title">📷 照片智能修图</h2>
       <div class="subtitle">AI诊断 · 大师风格 · 手动精调</div>
     </div>
     <div class="btn-row" style="margin: 0;">
@@ -1604,7 +1605,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
       <div class="card">
         <div class="card-header">
           <span class="dot"></span>
-          <h3>上传照片</h3>
+          <h3 data-i18n="sec.uploadPhoto">上传照片</h3>
         </div>
         <div class="dropzone" id="photoDropzone">
           <div class="dz-icon">🖼</div>
@@ -1619,7 +1620,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
       <div class="card" id="previewCard" style="display: none;">
         <div class="card-header">
           <span class="dot"></span>
-          <h3>预览</h3>
+          <h3 data-i18n="sec.preview">预览</h3>
           <span id="compareHint" style="font-size: 11px; color: var(--primary); margin-left: auto; display: none;">← 拖动对比 →</span>
         </div>
         <div class="compare-container" id="compareContainer" style="display: none; position: relative; width: 100%; overflow: hidden; border-radius: var(--radius-md); border: 2px solid var(--primary);">
@@ -1638,10 +1639,10 @@ input[type="range"]::-webkit-slider-thumb:hover {
           <img id="previewImg" src="" alt="预览" style="width: 100%; border-radius: var(--radius-md);">
         </div>
         <div class="btn-row">
-          <button class="btn btn-secondary btn-sm" onclick="toggleCompare()">↔ 对比</button>
-          <button class="btn btn-secondary btn-sm" onclick="resetPhotoView()">🔄 原图</button>
-          <button class="btn btn-secondary btn-sm" onclick="showEnhanced()">✨ 效果</button>
-          <a id="dlEnhanced" class="btn btn-primary btn-sm" style="display: none;" download>⬇ 下载</a>
+          <button class="btn btn-secondary btn-sm" onclick="toggleCompare()" data-i18n="btn.compare">↔ 对比</button>
+          <button class="btn btn-secondary btn-sm" onclick="resetPhotoView()" data-i18n="btn.original">🔄 原图</button>
+          <button class="btn btn-secondary btn-sm" onclick="showEnhanced()" data-i18n="btn.effect">✨ 效果</button>
+          <a id="dlEnhanced" class="btn btn-primary btn-sm" style="display: none;" download data-i18n="btn.download">⬇ 下载</a>
         </div>
       </div>
     </div>
@@ -1671,10 +1672,10 @@ input[type="range"]::-webkit-slider-thumb:hover {
           <h3>🤖 一键智能</h3>
         </div>
         <div class="btn-row" style="flex-wrap: wrap; gap: var(--space-sm);">
-          <button class="btn btn-secondary btn-sm" onclick="autoEnhancePhoto('crop')">✂ 自动裁剪</button>
-          <button class="btn btn-secondary btn-sm" onclick="autoEnhancePhoto('level')">📐 自动水平</button>
-          <button class="btn btn-secondary btn-sm" onclick="autoEnhancePhoto('lens')">🔍 抗畸变</button>
-          <button class="btn btn-primary btn-sm" onclick="autoEnhancePhoto('all')">✨ AI一键优化</button>
+          <button class="btn btn-secondary btn-sm" onclick="autoEnhancePhoto('crop')" data-i18n="btn.crop">✂ 自动裁剪</button>
+          <button class="btn btn-secondary btn-sm" onclick="autoEnhancePhoto('level')" data-i18n="btn.level">📐 自动水平</button>
+          <button class="btn btn-secondary btn-sm" onclick="autoEnhancePhoto('lens')" data-i18n="btn.lens">🔍 抗畸变</button>
+          <button class="btn btn-primary btn-sm" onclick="autoEnhancePhoto('all')" data-i18n="btn.enhance">✨ AI一键优化</button>
         </div>
       </div>
       
@@ -1705,7 +1706,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
             <span id="faceEyeVal" style="font-size: 10px; color: var(--primary);">100%</span>
           </div>
         </div>
-        <button class="btn btn-primary" onclick="applyFaceEnhance()" style="width: 100%; margin-top: var(--space-md);">👤 应用美颜</button>
+        <button class="btn btn-primary" onclick="applyFaceEnhance()" style="width: 100%; margin-top: var(--space-md);" data-i18n="btn.face">👤 应用美颜</button>
       </div>
       
       <div class="card">
@@ -1714,9 +1715,9 @@ input[type="range"]::-webkit-slider-thumb:hover {
           <h3>✂ 抠图去背景</h3>
         </div>
         <div class="btn-row">
-          <button class="btn btn-secondary btn-sm" onclick="removeBg('auto')">🎯 AI智能抠图</button>
-          <button class="btn btn-secondary btn-sm" onclick="removeBg('logo')">🏷 Logo抠图</button>
-          <button class="btn btn-secondary btn-sm" onclick="removeBg('white')">⬜ 去白底</button>
+          <button class="btn btn-secondary btn-sm" onclick="removeBg('auto')" data-i18n="btn.bgAuto">🎯 AI智能抠图</button>
+          <button class="btn btn-secondary btn-sm" onclick="removeBg('logo')" data-i18n="btn.bgLogo">🏷 Logo抠图</button>
+          <button class="btn btn-secondary btn-sm" onclick="removeBg('white')" data-i18n="btn.bgWhite">⬜ 去白底</button>
         </div>
       </div>
     </div>
@@ -1727,7 +1728,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
 <div class="panel" id="panel-script">
   <div class="page-header">
     <div>
-      <h2>📝 脚本策划</h2>
+      <h2 data-i18n="panel.script.title">📝 脚本策划</h2>
       <div class="subtitle">AI生成脚本 → 拍摄 → 按脚本剪辑 → 导出剪映精修</div>
     </div>
     <button class="btn btn-primary" onclick="showScriptGenerator()">✨ 生成新脚本</button>
@@ -1862,6 +1863,83 @@ input[type="range"]::-webkit-slider-thumb:hover {
 </div>
 
 <script>
+// ═══════ I18N（界面层双语；模板/风格等引擎词汇保持中文）═══════
+const I18N = {
+  zh: {
+    'app.name':'EasyCut', 'app.ver':'v3.0 · 易剪辑',
+    'nav.mode':'工作模式', 'nav.templates':'视频模板',
+    'nav.video':'视频剪辑', 'nav.photo':'照片修图', 'nav.script':'脚本策划',
+    'tpl.party_building':'党建', 'tpl.conference':'会议', 'tpl.visit':'参观',
+    'tpl.study':'学习', 'tpl.landscape':'风光', 'tpl.propaganda':'宣传',
+    'badge.default':'默认', 'badge.new':'新',
+    'panel.video.title':'🎬 视频智能剪辑', 'panel.video.sub':'拖拽视频 → AI自动剪辑 → 多格式导出',
+    'panel.photo.title':'📷 照片智能修图', 'panel.script.title':'📝 脚本策划',
+    'sec.uploadVideo':'上传视频素材', 'sec.settings':'剪辑设置',
+    'sec.uploadPhoto':'上传照片', 'sec.preview':'预览',
+    'lbl.template':'视频模板', 'lbl.title':'视频标题', 'lbl.style':'剪辑风格',
+    'lbl.resolution':'分辨率', 'lbl.fps':'帧率', 'lbl.format':'导出格式', 'lbl.letterbox':'宽银幕',
+    'drop.video':'拖拽视频到此处', 'drop.or':'或点击选择',
+    'btn.startEdit':'开始智能剪辑', 'btn.enhance':'AI一键优化',
+    'btn.compare':'↔ 对比', 'btn.original':'🔄 原图', 'btn.effect':'✨ 效果', 'btn.download':'⬇ 下载',
+    'btn.crop':'✂ 自动裁剪', 'btn.level':'📐 自动水平', 'btn.lens':'🔍 抗畸变',
+    'btn.face':'👤 应用美颜', 'btn.bgAuto':'🎯 AI智能抠图', 'btn.bgLogo':'🏷 Logo抠图', 'btn.bgWhite':'⬜ 去白底',
+    'stat.today':'今日处理', 'stat.avg':'平均处理时间', 'stat.success':'成功率', 'stat.lut':'LUT预设',
+    'stat.presets':'可用预设', 'stat.vs':'较昨日',
+    'toast.upload':'上传中...', 'toast.needVideo':'请先上传视频文件', 'toast.needPhoto':'请先选择一张照片',
+    'toast.done':'视频处理完成！', 'toast.failed':'处理失败',
+    'toast.uploadFail':'上传失败',
+    'toast.processing':'处理中...', 'toast.doneShort':'完成！',
+    'ph.style':'描述想要的剪辑风格：大气磅礴、冷色调、快节奏...',
+    'ph.title':'输入视频标题（可选）',
+  },
+  en: {
+    'app.name':'EasyCut', 'app.ver':'v3.0 · AI Video Editor',
+    'nav.mode':'Workspace', 'nav.templates':'Video Templates',
+    'nav.video':'Video Edit', 'nav.photo':'Photo Retouch', 'nav.script':'Script',
+    'tpl.party_building':'Party', 'tpl.conference':'Conference', 'tpl.visit':'Visit',
+    'tpl.study':'Study', 'tpl.landscape':'Landscape', 'tpl.propaganda':'Promo',
+    'badge.default':'DEFAULT', 'badge.new':'NEW',
+    'panel.video.title':'🎬 Smart Video Editor', 'panel.video.sub':'Drop video → AI auto-cut → multi-format export',
+    'panel.photo.title':'📷 Smart Photo Retouch', 'panel.script.title':'📝 Script Planner',
+    'sec.uploadVideo':'Upload Video', 'sec.settings':'Edit Settings',
+    'sec.uploadPhoto':'Upload Photo', 'sec.preview':'Preview',
+    'lbl.template':'Template', 'lbl.title':'Title', 'lbl.style':'Style',
+    'lbl.resolution':'Resolution', 'lbl.fps':'Frame Rate', 'lbl.format':'Export Format', 'lbl.letterbox':'Letterbox',
+    'drop.video':'Drop video here', 'drop.or':'or click to choose',
+    'btn.startEdit':'Start AI Edit', 'btn.enhance':'AI One-Click',
+    'btn.compare':'↔ Compare', 'btn.original':'🔄 Original', 'btn.effect':'✨ Effect', 'btn.download':'⬇ Download',
+    'btn.crop':'✂ Auto Crop', 'btn.level':'📐 Auto Level', 'btn.lens':'🔍 Lens Fix',
+    'btn.face':'👤 Apply Beauty', 'btn.bgAuto':'🎯 AI Cutout', 'btn.bgLogo':'🏷 Logo Cutout', 'btn.bgWhite':'⬜ Remove BG',
+    'stat.today':'Processed Today', 'stat.avg':'Avg Time', 'stat.success':'Success Rate', 'stat.lut':'LUT Presets',
+    'stat.presets':'presets', 'stat.vs':'vs yesterday',
+    'toast.upload':'Uploading...', 'toast.needVideo':'Please upload a video first', 'toast.needPhoto':'Please choose a photo first',
+    'toast.done':'Video processing complete!', 'toast.failed':'Processing failed',
+    'toast.uploadFail':'Upload failed',
+    'toast.processing':' processing...', 'toast.doneShort':' done!',
+    'ph.style':'Describe the style: cinematic, cold tones, fast pace...',
+    'ph.title':'Enter video title (optional)',
+  }
+};
+let LANG = localStorage.getItem('easycut_lang') || 'zh';
+function t(key) { return (I18N[LANG] && I18N[LANG][key]) || I18N.zh[key] || key; }
+function applyLang() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (I18N[LANG] && I18N[LANG][k] !== undefined) el.textContent = I18N[LANG][k];
+  });
+  // 占位符
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const k = el.getAttribute('data-i18n-ph');
+    if (I18N[LANG] && I18N[LANG][k] !== undefined) el.placeholder = I18N[LANG][k];
+  });
+  const btn = $('langToggle');
+  if (btn) btn.textContent = LANG === 'zh' ? 'EN' : '中文';
+  localStorage.setItem('easycut_lang', LANG);
+}
+function toggleLang() {
+  LANG = LANG === 'zh' ? 'en' : 'zh';
+  applyLang();
+}
 // ═══════ UTILITY FUNCTIONS ═══════
 function $(id) { return document.getElementById(id); }
 
@@ -1893,7 +1971,8 @@ function switchPanel(panel) {
   });
   
   // Show keyboard shortcuts hint
-  showShortcutHint();
+  applyLang();
+  setTimeout(showShortcutHint, 2000);
 }
 
 // ═══════ TEMPLATE SELECTION ═══════
@@ -1960,7 +2039,7 @@ function removeFile(index) {
 // ═══════ VIDEO EDITING ═══════
 function startEdit() {
   if (uploadedFiles.length === 0) {
-    showToast('请先上传视频文件', 'error');
+    showToast(t('toast.needVideo'), 'error');
     return;
   }
   
@@ -1974,7 +2053,7 @@ function startEdit() {
   progressWrap.classList.add('active');
   videoLoading.style.display = 'block';
   resultCard.classList.remove('active');
-  progressStage.textContent = '上传中...';
+  progressStage.textContent = t('toast.upload');
   progressFill.style.width = '0%';
   progressPct.textContent = '0%';
   
@@ -1998,7 +2077,7 @@ function startEdit() {
     .then(r => r.json())
     .then(data => {
       if (!data.success) {
-        showToast(data.error || '上传失败', 'error');
+        showToast(data.error || t('toast.uploadFail'), 'error');
         progressWrap.classList.remove('active');
         videoLoading.style.display = 'none';
         return;
@@ -2006,7 +2085,7 @@ function startEdit() {
       pollEdit(data.task_id, progressWrap, progressFill, progressStage, progressPct, videoLoading, resultCard);
     })
     .catch(err => {
-      showToast('上传失败: ' + err.message, 'error');
+      showToast(t('toast.uploadFail') + ': ' + err.message, 'error');
       progressWrap.classList.remove('active');
       videoLoading.style.display = 'none';
     });
@@ -2032,13 +2111,13 @@ function pollEdit(taskId, progressWrap, progressFill, progressStage, progressPct
             }
           });
           $('downloadLinks').innerHTML = links;
-          showToast('视频处理完成！', 'success');
+          showToast(t('toast.done'), 'success');
           updateStats();
         } else if (p.status === 'failed' || p.status === 'error') {
           clearInterval(iv);
           progressWrap.classList.remove('active');
           videoLoading.style.display = 'none';
-          showToast(p.error || '处理失败', 'error');
+          showToast(p.error || t('toast.failed'), 'error');
         } else {
           const pct = Math.min(100, p.percent || 0);
           progressFill.style.width = pct + '%';
@@ -2118,11 +2197,11 @@ function refreshLUTs() {
 function autoEnhancePhoto(type) {
   const input = $('photoInput');
   if (!input.files || input.files.length === 0) {
-    showToast('请先选择一张照片', 'error');
+    showToast(t('toast.needPhoto'), 'error');
     return;
   }
   const file = input.files[0];
-  const typeLabel = {crop:'自动裁剪', level:'自动水平', lens:'抗畸变', all:'AI一键优化'}[type] || '一键增强';
+  const typeLabel = t({crop:'btn.crop', level:'btn.level', lens:'btn.lens', all:'btn.enhance'}[type] || 'btn.enhance');
   
   const fd = new FormData();
   fd.append('photo', file);
@@ -2130,7 +2209,7 @@ function autoEnhancePhoto(type) {
   fd.append('style_request', sr || typeLabel);
   fd.append('preset', '一键增强');
   
-  showToast(`${typeLabel}处理中...`, 'success');
+  showToast(typeLabel + t('toast.processing'), 'success');
   fetch('/api/photo/enhance', { method: 'POST', body: fd })
     .then(r => r.json())
     .then(data => {
@@ -2139,7 +2218,7 @@ function autoEnhancePhoto(type) {
         $('previewImg').src = 'data:image/jpeg;base64,' + data.image;
         $('dlEnhanced').href = $('previewImg').src;
         $('dlEnhanced').setAttribute('download', 'enhanced_' + file.name.replace(/\.[^.]+$/, '') + '.jpg');
-        showToast(`${typeLabel}完成！`, 'success');
+        showToast(typeLabel + t('toast.doneShort'), 'success');
       } else {
         showToast(data.error || `${typeLabel}失败`, 'error');
       }
@@ -2580,6 +2659,7 @@ document.addEventListener('DOMContentLoaded', function() {
   });
   
   // Show keyboard shortcuts hint on first load
+  applyLang();
   setTimeout(showShortcutHint, 2000);
 });
 
