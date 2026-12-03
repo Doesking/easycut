@@ -163,18 +163,157 @@ class VideoAnalyzer:
             self._detect_faces(video_path, scene, int(scene.midpoint * fps))
 
     def _detect_faces(self, video_path: str, scene: SceneInfo, frame_pos: int):
+        """人脸检测：优先 mediapipe（更准），mediapipe 未安装时回退 Haar 级联。
+
+        返回类型不变（scene.face_count = 人脸框数量），供场景分类使用。
+        mediapipe 始终是可选依赖：ImportError 时静默回退 Haar，不阻塞流程。
+        """
         import cv2
-        cascade_path = cv2.data.haarcascades + 'haarcascade_frontalface_default.xml'
-        face_cascade = cv2.CascadeClassifier(cascade_path)
         cap = cv2.VideoCapture(video_path)
         cap.set(cv2.CAP_PROP_POS_FRAMES, frame_pos)
         ret, frame = cap.read()
         cap.release()
-        if ret:
-            small = cv2.resize(frame, (640, 360))
-            gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
-            faces = face_cascade.detectMultiScale(gray, 1.3, 5, minSize=(30, 30))
-            scene.face_count = len(faces)
+        if not ret:
+            return
+
+        small = cv2.resize(frame, (640, 360))
+        # 先试 mediapipe；返回 None 表示未安装/失败，回退 Haar
+        faces = self._detect_faces_mediapipe(small)
+        if faces is None:
+            faces = self._detect_faces_haar(small)
+        scene.face_count = len(faces)
+
+    def _detect_faces_mediapipe(self, frame_bgr):
+        """mediapipe 人脸检测，返回像素框列表 [(x, y, w, h), ...]。
+
+        未安装 mediapipe 时返回 None（调用方据此回退 Haar）；
+        运行出错仅告警并返回 None，绝不抛异常中断分析。
+
+        兼容两种 mediapipe API：
+        - mediapipe < 1.0：legacy `mp.solutions.face_detection.FaceDetection`（无需模型文件）
+        - mediapipe >= 1.0：新版 Tasks API `mp.tasks.python.vision.FaceDetector`（需 .tflite 模型，
+          模型按 仓库 assets/mediapipe/ → ~/.cache/easycut/mediapipe/ → 自动下载 顺序获取）
+        """
+        try:
+            import mediapipe as mp
+        except ImportError:
+            return None
+        import cv2
+
+        # 1) 旧版 solutions API（mediapipe < 1.0），模型内置，无需下载
+        try:
+            return self._mp_detect_solutions(mp, frame_bgr)
+        except (AttributeError, ImportError) as e:
+            # 旧版 API 已被新版移除（mediapipe 1.x）→ 走 Tasks API
+            logger.debug(f"mediapipe solutions API 不可用，改走 Tasks API: {e}")
+        except Exception as e:
+            logger.debug(f"mediapipe solutions 检测不可用，尝试 Tasks API: {e}")
+
+        # 2) 新版 Tasks API（mediapipe >= 1.0）
+        try:
+            return self._mp_detect_tasks(mp, frame_bgr)
+        except Exception as e:
+            logger.warning(f"mediapipe 人脸检测失败，回退 Haar: {e}")
+            return None
+
+    def _mp_detect_solutions(self, mp, frame_bgr):
+        """旧版 mediapipe solutions API：FaceDetection(model_selection=1)。"""
+        import cv2
+        with mp.solutions.face_detection.FaceDetection(
+            model_selection=1, min_detection_confidence=0.5
+        ) as face_detection:
+            # mediapipe 要求 RGB 输入，且返回 normalized 坐标
+            rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
+            results = face_detection.process(rgb)
+        return self._mp_boxes_from_results(results, frame_bgr)
+
+    def _mp_detect_tasks(self, mp, frame_bgr):
+        """新版 mediapipe Tasks API：FaceDetector，需 .tflite 模型。"""
+        import cv2
+        model_path = self._mp_get_model_path()
+        if model_path is None:
+            raise RuntimeError("mediapipe 人脸模型不可用（未找到且无法下载）")
+        from mediapipe.tasks import python as mp_python
+        from mediapipe.tasks.python import vision
+        base = mp_python.BaseOptions(model_asset_path=model_path)
+        opts = vision.FaceDetectorOptions(
+            base_options=base, min_detection_confidence=0.5
+        )
+        rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
+        with vision.FaceDetector.create_from_options(opts) as detector:
+            mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
+            results = detector.detect(mp_image)
+        return self._mp_boxes_from_results(results, frame_bgr)
+
+    def _mp_boxes_from_results(self, results, frame_bgr):
+        """把 mediapipe 检测结果转成像素框列表 [(x, y, w, h), ...]。
+
+        兼容两种 API 的框结构：
+        - Tasks API（mediapipe >= 1.0）：detection.bounding_box 已是像素绝对坐标
+        - solutions API（mediapipe < 1.0）：detection.location_data.relative_bounding_box 是 normalized
+        """
+        boxes = []
+        detections = getattr(results, "detections", None) or []
+        h, w = frame_bgr.shape[:2]
+        for det in detections:
+            # Tasks API：像素绝对坐标
+            bb = getattr(det, "bounding_box", None)
+            if bb is not None and hasattr(bb, "origin_x"):
+                x, y = int(bb.origin_x), int(bb.origin_y)
+                bw, bh = int(bb.width), int(bb.height)
+            else:
+                # solutions API：normalized → 像素
+                rel = getattr(getattr(det, "location_data", None), "relative_bounding_box", None)
+                if rel is None:
+                    continue
+                x = int(rel.xmin * w)
+                y = int(rel.ymin * h)
+                bw = int(rel.width * w)
+                bh = int(rel.height * h)
+            boxes.append((x, y, bw, bh))
+        return boxes
+
+    @staticmethod
+    def _mp_get_model_path():
+        """定位 mediapipe 人脸检测模型 (.tflite)，找不到则自动下载一次到缓存目录。
+
+        返回模型路径或 None。查找顺序：
+          1. 仓库 assets/mediapipe/face_detection_full_range.tflite（若已捆绑）
+          2. 仓库 assets/models/face_detection_full_range.tflite
+          3. ~/.cache/easycut/mediapipe/face_detection_full_range.tflite
+          4. 自动下载到上述缓存目录（一次性）
+        """
+        import os
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        cache_dir = os.path.join(os.path.expanduser("~"), ".cache", "easycut", "mediapipe")
+        candidates = [
+            os.path.join(repo_root, "assets", "mediapipe", "face_detection_full_range.tflite"),
+            os.path.join(repo_root, "assets", "models", "face_detection_full_range.tflite"),
+            os.path.join(cache_dir, "face_detection_full_range.tflite"),
+        ]
+        for c in candidates:
+            if os.path.isfile(c):
+                return c
+        # 自动下载一次到缓存
+        try:
+            import urllib.request
+            os.makedirs(cache_dir, exist_ok=True)
+            dest = os.path.join(cache_dir, "face_detection_full_range.tflite")
+            url = "https://storage.googleapis.com/mediapipe-assets/face_detection_full_range.tflite"
+            urllib.request.urlretrieve(url, dest)
+            return dest if os.path.isfile(dest) else None
+        except Exception as e:
+            logger.warning(f"mediapipe 人脸模型下载失败: {e}")
+            return None
+
+    def _detect_faces_haar(self, frame_bgr):
+        """Haar 级联人脸检测（降级路径），返回像素框列表 [(x, y, w, h), ...]。"""
+        import cv2
+        cascade_path = cv2.data.haarcascades + 'haarcascade_frontalface_default.xml'
+        face_cascade = cv2.CascadeClassifier(cascade_path)
+        gray = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2GRAY)
+        faces = face_cascade.detectMultiScale(gray, 1.3, 5, minSize=(30, 30))
+        return [tuple(map(int, f)) for f in faces]
 
     def _extract_audio_features(self, video_path: str, scene: SceneInfo):
         import re
