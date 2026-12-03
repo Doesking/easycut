@@ -1974,44 +1974,80 @@ function startEdit() {
   progressWrap.classList.add('active');
   videoLoading.style.display = 'block';
   resultCard.classList.remove('active');
+  progressStage.textContent = '上传中...';
+  progressFill.style.width = '0%';
+  progressPct.textContent = '0%';
   
-  // 模拟处理进度
-  let progress = 0;
-  const stages = ['分析视频...', '场景检测...', '内容分类...', '评分选择...', '生成剪辑...', '应用调色...', '渲染导出...'];
-  let stageIndex = 0;
+  // ── 组装真实上传 payload（对接 /api/upload）──
+  const fd = new FormData();
+  uploadedFiles.forEach(f => fd.append('videos', f));
+  fd.append('template', $('templateSelect').value || 'party_building');
+  fd.append('style_description', $('styleInput').value || '');
+  fd.append('title', ($('titleInput') || {}).value || '');
+  const resMap = {'1920x1080':'1080p','3840x2160':'4k','1280x720':'720p'};
+  fd.append('resolution', resMap[$('resolutionSelect').value] || '1080p');
+  fd.append('fps', $('fpsSelect').value || '30');
+  const fmt = $('formatSelect').value || 'mp4';
+  fd.append('export_formats', fmt);
+  fd.append('export_capcut', (fmt.indexOf('xml') >= 0 || fmt.indexOf('draft') >= 0) ? '1' : '0');
+  fd.append('color_preset', $('colorPresetSelect') ? $('colorPresetSelect').value : 'warm_red');
+  const lb = $('letterboxSelect');
+  if (lb) fd.append('letterbox', lb.value);
   
-  const interval = setInterval(() => {
-    progress += Math.random() * 15;
-    if (progress >= 100) {
-      progress = 100;
-      clearInterval(interval);
-      
-      setTimeout(() => {
+  fetch('/api/upload', { method: 'POST', body: fd })
+    .then(r => r.json())
+    .then(data => {
+      if (!data.success) {
+        showToast(data.error || '上传失败', 'error');
         progressWrap.classList.remove('active');
         videoLoading.style.display = 'none';
-        resultCard.classList.add('active');
-        
-        // 模拟结果视频
-        $('resultVideo').src = 'test_video.mp4';
-        $('downloadLinks').innerHTML = `
-          <a class="download-link" href="#" download>⬇ 下载 MP4</a>
-          <a class="download-link" href="#" download>⬇ 下载 MOV</a>
-          <a class="download-link" href="#" download>⬇ 剪映XML</a>
-        `;
-        
-        showToast('视频处理完成！', 'success');
-        updateStats();
-      }, 500);
-    }
-    
-    progressFill.style.width = progress + '%';
-    progressPct.textContent = Math.round(progress) + '%';
-    
-    if (progress > (stageIndex + 1) * (100 / stages.length)) {
-      stageIndex = Math.min(stageIndex + 1, stages.length - 1);
-      progressStage.textContent = stages[stageIndex];
-    }
-  }, 200);
+        return;
+      }
+      pollEdit(data.task_id, progressWrap, progressFill, progressStage, progressPct, videoLoading, resultCard);
+    })
+    .catch(err => {
+      showToast('上传失败: ' + err.message, 'error');
+      progressWrap.classList.remove('active');
+      videoLoading.style.display = 'none';
+    });
+}
+
+// 轮询真实任务进度，completed 后展示可下载的真实产物
+function pollEdit(taskId, progressWrap, progressFill, progressStage, progressPct, videoLoading, resultCard) {
+  const iv = setInterval(() => {
+    fetch('/api/progress/' + taskId)
+      .then(r => r.json())
+      .then(p => {
+        if (p.status === 'completed') {
+          clearInterval(iv);
+          progressWrap.classList.remove('active');
+          videoLoading.style.display = 'none';
+          resultCard.classList.add('active');
+          $('resultVideo').src = '/api/download/' + taskId + '?t=' + Date.now();
+          let links = '<a class="download-link" href="/api/download/' + taskId + '" download>⬇ 下载 MP4</a>';
+          (p.exported_files || []).forEach(f => {
+            const ext = String(f).split('.').pop().toLowerCase();
+            if (ext === 'xml' || ext === 'draft' || ext === 'json' || ext === 'mov' || ext === 'mp4') {
+              links += '<a class="download-link" href="/api/download-file/' + encodeURIComponent(f) + '" download>⬇ 下载 ' + ext.toUpperCase() + '</a>';
+            }
+          });
+          $('downloadLinks').innerHTML = links;
+          showToast('视频处理完成！', 'success');
+          updateStats();
+        } else if (p.status === 'failed' || p.status === 'error') {
+          clearInterval(iv);
+          progressWrap.classList.remove('active');
+          videoLoading.style.display = 'none';
+          showToast(p.error || '处理失败', 'error');
+        } else {
+          const pct = Math.min(100, p.percent || 0);
+          progressFill.style.width = pct + '%';
+          progressPct.textContent = Math.round(pct) + '%';
+          if (p.message) progressStage.textContent = p.message;
+        }
+      })
+      .catch(() => {});
+  }, 500);
 }
 
 // ═══════ LUT FUNCTIONS ═══════
@@ -2080,11 +2116,35 @@ function refreshLUTs() {
 
 // ═══════ PHOTO FUNCTIONS ═══════
 function autoEnhancePhoto(type) {
-  showToast(`${type}功能正在处理...`, 'success');
-  // 模拟处理
-  setTimeout(() => {
-    showToast(`${type}处理完成！`, 'success');
-  }, 1500);
+  const input = $('photoInput');
+  if (!input.files || input.files.length === 0) {
+    showToast('请先选择一张照片', 'error');
+    return;
+  }
+  const file = input.files[0];
+  const typeLabel = {crop:'自动裁剪', level:'自动水平', lens:'抗畸变', all:'AI一键优化'}[type] || '一键增强';
+  
+  const fd = new FormData();
+  fd.append('photo', file);
+  const sr = $('photoStyleRequest') ? $('photoStyleRequest').value : '';
+  fd.append('style_request', sr || typeLabel);
+  fd.append('preset', '一键增强');
+  
+  showToast(`${typeLabel}处理中...`, 'success');
+  fetch('/api/photo/enhance', { method: 'POST', body: fd })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success && data.image) {
+        $('previewCard').style.display = 'block';
+        $('previewImg').src = 'data:image/jpeg;base64,' + data.image;
+        $('dlEnhanced').href = $('previewImg').src;
+        $('dlEnhanced').setAttribute('download', 'enhanced_' + file.name.replace(/\.[^.]+$/, '') + '.jpg');
+        showToast(`${typeLabel}完成！`, 'success');
+      } else {
+        showToast(data.error || `${typeLabel}失败`, 'error');
+      }
+    })
+    .catch(err => showToast(`处理失败: ${err.message}`, 'error'));
 }
 
 function applyFaceEnhance() {
