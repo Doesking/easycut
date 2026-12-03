@@ -34,9 +34,9 @@ uploads/luts/
 *.mp3
 *.log
 
-# Keep test videos
-!test_videos/*.mp4
-!test_*.mp4
+# Test videos — 已移出版本控制（git rm --cached），工作区保留
+# (原 !test_videos/*.mp4 / !test_*.mp4 例外已移除，*.mp4 全局忽略生效)
+test_videos/
 
 # LUT files (keep the generator script)
 assets/luts/*.cube

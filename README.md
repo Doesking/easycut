@@ -82,10 +82,10 @@ python web_server.py
 ### 访问界面
 打开浏览器访问：**http://127.0.0.1:9090/**
 
-> **其他 .md 文件说明**：`QUICKSTART.md`、`LUT_USAGE.md`、`UPLOAD_GUIDE.md`、
-> `PROJECT_COMPLETE.md`、`FINAL_SUMMARY.md`、`LUT_INTEGRATION_SUMMARY.md`
-> 都是历史阶段记录，**新用户使用只读本 README 即可**，不要从那些文件
-> 找入口命令，避免被历史版本误导。
+> **历史阶段记录**：`FINAL_SUMMARY.md`、`PROJECT_COMPLETE.md`、`LUT_INTEGRATION_SUMMARY.md`、
+> `UPLOAD_GUIDE.md`、`PR_DESCRIPTION.md` 已归档到 [`docs/archive/`](./docs/archive/)
+> （git 历史保留，仅移出根目录）。`QUICKSTART.md`、`LUT_USAGE.md` 仍在根目录。
+> **新用户使用只读本 README 即可**，不要从那些文件找入口命令，避免被历史版本误导。
 
 ## 📁 项目结构
 
