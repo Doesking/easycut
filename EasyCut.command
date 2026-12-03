@@ -1,7 +1,8 @@
 #!/bin/bash
 # ═══════════════════════════════════════════════════════════════
-# EasyCut 易剪辑 - 一键启动脚本
-# 双击此文件即可启动 EasyCut 服务
+# EasyCut 易剪辑 - 一键启动脚本 (macOS)
+# 双击此文件即可启动 EasyCut 服务，无需打开终端/输入命令。
+# 特性: venv 已存在则跳过重建 · FFmpeg 平台化指引 · 依赖已装则跳过安装
 # ═══════════════════════════════════════════════════════════════
 
 # 获取脚本所在目录
@@ -40,6 +41,19 @@ echo "║         AI 智能视频剪辑 · 一键启动 · 即开即用         
 echo "╚════════════════════════════════════════════════════════════╝"
 echo ""
 
+# ── Homebrew 的 FFmpeg 常装在 /opt/homebrew/bin (Apple Silicon)，不在默认 PATH ──
+# web_server / core 直接调用 `ffmpeg`/`ffprobe`，必须把它加进 PATH，否则渲染会失败。
+if [ -d "/opt/homebrew/bin" ]; then
+    export PATH="/opt/homebrew/bin:$PATH"
+fi
+# Intel Mac 的 Homebrew 装在 /usr/local/bin（通常已在 PATH，这里兜底）
+if [ -d "/usr/local/bin" ]; then
+    case ":$PATH:" in
+        *":/usr/local/bin:"*) ;;
+        *) export PATH="/usr/local/bin:$PATH" ;;
+    esac
+fi
+
 # 检查 Python 版本
 print_info "检查 Python 环境..."
 if command -v python3 &> /dev/null; then
@@ -66,47 +80,87 @@ if [ "$PYTHON_MAJOR" -lt 3 ] || ([ "$PYTHON_MAJOR" -eq 3 ] && [ "$PYTHON_MINOR" 
 fi
 print_success "Python $PYTHON_VERSION ✓"
 
-# 检查 FFmpeg
+# ── FFmpeg：先确认 PATH 里有，没有就给出平台化安装指引 ──
 print_info "检查 FFmpeg 环境..."
 if command -v ffmpeg &> /dev/null; then
     FFMPEG_VERSION=$(ffmpeg -version 2>&1 | head -1 | awk '{print $3}')
     print_success "FFmpeg $FFMPEG_VERSION ✓"
 else
-    print_warning "未找到 FFmpeg，视频处理功能可能受限"
-    print_info "安装方法: brew install ffmpeg"
+    # PATH 找不到，再试 Homebrew 常见路径
+    if [ -x "/opt/homebrew/bin/ffmpeg" ]; then
+        export PATH="/opt/homebrew/bin:$PATH"
+        FFMPEG_VERSION=$(ffmpeg -version 2>&1 | head -1 | awk '{print $3}')
+        print_success "FFmpeg $FFMPEG_VERSION ✓ (Homebrew 路径)"
+    else
+        print_warning "未找到 FFmpeg，视频处理功能将受限"
+        print_info "安装方法（任选其一）:"
+        print_info "  1) Homebrew:  brew install ffmpeg"
+        print_info "  2) 官方下载:  https://ffmpeg.org/download.html"
+        print_info "     (macOS 也可用静态版: https://evermeet.cx/ffmpeg/)"
+        print_info "安装后请重新双击本脚本。"
+    fi
 fi
 
-# 创建虚拟环境（如果不存在）
+# ── 虚拟环境：已存在且可用则跳过重建，否则才创建 ──
 VENV_DIR="$SCRIPT_DIR/venv"
-if [ ! -d "$VENV_DIR" ]; then
-    print_info "首次运行，正在创建虚拟环境..."
-    $PYTHON_CMD -m venv "$VENV_DIR"
-    if [ $? -ne 0 ]; then
+PYTHON_BIN="$VENV_DIR/bin/python"
+
+venv_usable() {
+    # venv/bin/python 存在且能跑 --version 才算可用
+    [ -x "$PYTHON_BIN" ] && "$PYTHON_BIN" --version >/dev/null 2>&1
+}
+
+if venv_usable; then
+    print_success "虚拟环境已存在，跳过创建 ✓"
+elif [ -d "$VENV_DIR" ]; then
+    # 目录在但 python 不可用（损坏/不完整）——删掉重建一次，而不是每次报错
+    print_warning "检测到不完整的虚拟环境，正在重建..."
+    rm -rf "$VENV_DIR"
+    print_info "正在创建虚拟环境..."
+    "$PYTHON_CMD" -m venv "$VENV_DIR"
+    if ! venv_usable; then
         print_error "创建虚拟环境失败！"
+        print_info "请尝试手动执行: $PYTHON_CMD -m venv \"$VENV_DIR\""
+        read -p "按回车键退出..."
+        exit 1
+    fi
+    print_success "虚拟环境创建成功 ✓"
+else
+    print_info "首次运行，正在创建虚拟环境..."
+    "$PYTHON_CMD" -m venv "$VENV_DIR"
+    if ! venv_usable; then
+        print_error "创建虚拟环境失败！"
+        print_info "请尝试手动执行: $PYTHON_CMD -m venv \"$VENV_DIR\""
         read -p "按回车键退出..."
         exit 1
     fi
     print_success "虚拟环境创建成功 ✓"
 fi
 
-# 激活虚拟环境
+# 激活虚拟环境（让 `python`/`pip` 指到 venv；后续依赖与启动统一用 $PYTHON_BIN）
 source "$VENV_DIR/bin/activate"
 
-# 检查并安装依赖
+# ── 依赖：已装齐则跳过 pip install，实现快速二次启动 ──
 print_info "检查依赖包..."
 REQUIREMENTS_FILE="$SCRIPT_DIR/requirements.txt"
 if [ -f "$REQUIREMENTS_FILE" ]; then
-    # 检查是否需要安装依赖
-    if ! $PYTHON_CMD -c "import fastapi, uvicorn, cv2, yaml" &> /dev/null; then
+    if "$PYTHON_BIN" -c "import fastapi, uvicorn, cv2, yaml" &> /dev/null; then
+        print_success "依赖包已就绪，跳过安装 ✓"
+    else
         print_info "正在安装依赖（首次运行需要下载，请稍候）..."
-        pip install -r "$REQUIREMENTS_FILE" --quiet --disable-pip-version-check
-        if [ $? -ne 0 ]; then
-            print_warning "部分依赖安装失败，尝试使用镜像源..."
-            pip install -r "$REQUIREMENTS_FILE" --quiet --index-url https://mirrors.aliyun.com/pypi/simple/
+        if ! "$PYTHON_BIN" -m pip install -r "$REQUIREMENTS_FILE" --quiet --disable-pip-version-check; then
+            print_warning "默认源安装失败，尝试阿里云镜像..."
+            if ! "$PYTHON_BIN" -m pip install -r "$REQUIREMENTS_FILE" --quiet --index-url https://mirrors.aliyun.com/pypi/simple/; then
+                print_error "依赖安装失败！"
+                print_info "请手动执行以下命令后重试:"
+                print_info "  $PYTHON_BIN -m pip install -r \"$REQUIREMENTS_FILE\""
+                print_info "若网络受限，可改用镜像源:"
+                print_info "  $PYTHON_BIN -m pip install -r \"$REQUIREMENTS_FILE\" --index-url https://mirrors.aliyun.com/pypi/simple/"
+                read -p "按回车键退出..."
+                exit 1
+            fi
         fi
         print_success "依赖安装完成 ✓"
-    else
-        print_success "依赖包已就绪 ✓"
     fi
 fi
 
@@ -148,8 +202,8 @@ echo ""
 # 延迟打开浏览器
 (sleep 3 && open "http://127.0.0.1:$PORT") &
 
-# 启动 FastAPI 服务器
-$PYTHON_CMD web_server.py --port "$PORT"
+# 启动 FastAPI 服务器（用 venv 里的 python，避免依赖装错环境）
+"$PYTHON_BIN" web_server.py --port "$PORT"
 
 # 如果服务器退出，显示提示
 echo ""
