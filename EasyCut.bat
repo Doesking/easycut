@@ -74,7 +74,7 @@ call venv\Scripts\activate.bat
 
 :: 检查依赖：已装齐则跳过 pip install，实现快速二次启动
 echo [EasyCut] 检查依赖包...
-venv\Scripts\python.exe -c "import fastapi, uvicorn, cv2, yaml" >nul 2>nul
+venv\Scripts\python.exe -c "import fastapi, uvicorn, cv2, yaml, PIL, pymediainfo" >nul 2>nul
 if errorlevel 1 (
     echo [EasyCut] 正在安装依赖（首次运行需要下载，请稍候）...
     venv\Scripts\python.exe -m pip install -r requirements.txt --quiet --disable-pip-version-check
