@@ -144,7 +144,7 @@ source "$VENV_DIR/bin/activate"
 print_info "检查依赖包..."
 REQUIREMENTS_FILE="$SCRIPT_DIR/requirements.txt"
 if [ -f "$REQUIREMENTS_FILE" ]; then
-    if "$PYTHON_BIN" -c "import fastapi, uvicorn, cv2, yaml" &> /dev/null; then
+    if "$PYTHON_BIN" -c "import fastapi, uvicorn, cv2, yaml, PIL, pymediainfo" &> /dev/null; then
         print_success "依赖包已就绪，跳过安装 ✓"
     else
         print_info "正在安装依赖（首次运行需要下载，请稍候）..."
