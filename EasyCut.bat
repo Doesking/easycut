@@ -109,15 +109,13 @@ echo [EasyCut] 目录结构就绪 ✓
 :: 启动服务
 echo.
 echo ══════════════════════════════════════════════════════════════
-echo   🌐 服务地址: http://127.0.0.1:9090
+echo   🌐 启动后将自动打开浏览器（使用实际分配的端口）
 echo   📱 支持浏览器: Chrome / Edge / Firefox
 echo   ⏹️  停止服务: 关闭此窗口
 echo ══════════════════════════════════════════════════════════════
 echo.
 
-:: 延迟打开浏览器
-start /b cmd /c "timeout /t 3 >nul && start http://127.0.0.1:9090"
-
+:: web_server.py 会选择可用端口并打开对应地址，避免此处固定端口产生错误标签页
 :: 启动服务器（用 venv 里的 python，避免依赖装错环境）
 venv\Scripts\python.exe web_server.py
 
