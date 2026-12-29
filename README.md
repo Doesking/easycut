@@ -108,9 +108,8 @@ easycut/
 │   ├── script_generator.py # 脚本生成
 │   └── ...
 │
-├── assets/
-│   └── luts/             # LUT文件目录
-│       └── *.cube        # 3D LUT文件
+├── assets/luts/          # LUT 文件目录（仓库内不含 .cube 文件，
+│                         # 运行 scripts/generate_luts.py 生成）
 │
 ├── templates/            # 视频模板配置
 │   ├── party_building.json
